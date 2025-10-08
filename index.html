@@ -37,7 +37,8 @@
     class Box extends THREE.Mesh {
         constructor({ width, height, depth, color = '#00ff00',
             velocity = { x: 0, y: 0, z: 0 },
-            position = { x: 0, y: 0, z: 0 }
+            position = { x: 0, y: 0, z: 0 },
+            zAcceleration = false
         }) {
             super(
                 new THREE.BoxGeometry(width, height, depth),
@@ -60,6 +61,7 @@
             this.velocity = velocity
             this.gravity = -0.002
 
+            this.zAcceleration = zAcceleration
         }
 
         updateSide() {
@@ -73,6 +75,8 @@
 
         update(ground) {
             this.updateSide()
+
+            if (this.zAcceleration) this.velocity.z += 0.0003
 
             this.position.x += this.velocity.x
             this.position.z += this.velocity.z
@@ -137,7 +141,7 @@
     ground.receiveShadow = true
     scene.add(ground)
 
-    const light = new THREE.DirectionalLight(0xffffff, 1)
+    const light = new THREE.DirectionalLight(0xffffff, 3)
     light.position.y = 3
     light.position.z = 2
     light.castShadow = true
@@ -196,8 +200,32 @@
         }
     })
 
+    const enemy = new Box({
+        width: 1,
+        height: 1,
+        depth: 1,
+        position:
+        {
+            x: 0,
+            y: 0,
+            z: -4,
+        },
+        velocity:
+        {
+            x: 0,
+            y: 0,
+            z: 0.005,
+        },
+        color: 'red',
+        zAcceleration: true
+    })
+    enemy.castShadow = true
+    scene.add(enemy)
+
+    const enemies = [enemy]
+
     function animate() {
-        requestAnimationFrame(animate)
+        const animationId = requestAnimationFrame(animate)
         renderer.render(scene, camera)
 
         //movement ----------
@@ -212,6 +240,16 @@
         //----------
 
         cube.update(ground)
+
+        enemies.forEach(enemy => {
+            enemy.update(ground)
+            if (boxCollision({
+                box1: cube,
+                box2: enemy
+            })) {
+                cancelAnimationFrame(animationId)
+            }
+        })
         // cube.position.y -= 0.01
         // cube.rotation.x += 0.01
         // cube.rotation.y += 0.01
