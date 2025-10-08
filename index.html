@@ -1,6 +1,7 @@
 <style>
     body {
         margin: 0;
+        background:#0c4a6e;
     }
 </style>
 
@@ -27,7 +28,12 @@
         1000
     )
 
-    const renderer = new THREE.WebGLRenderer()
+    camera.position.set(4.61, 2.74, 8)
+
+    const renderer = new THREE.WebGLRenderer({
+        alpha: true,
+        antialias: true
+    })
     renderer.shadowMap.enabled = true
     renderer.setSize(window.innerWidth, window.innerHeight)
     document.body.appendChild(renderer.domElement)
@@ -93,7 +99,8 @@
                 box2: ground
             })
             ) {
-                this.velocity.y *= 0.8
+                const friction = 0.5
+                this.velocity.y *= friction
                 this.velocity.y = -this.velocity.y
 
             } else this.position.y += this.velocity.y
@@ -123,10 +130,10 @@
 
 
     const ground = new Box({
-        width: 5,
+        width: 10,
         height: 0.5,
-        depth: 10,
-        color: '#0000ff',
+        depth: 50,
+        color: '#0369a1',
         position: {
             x: 0,
             y: -2,
@@ -141,11 +148,12 @@
     ground.receiveShadow = true
     scene.add(ground)
 
-    const light = new THREE.DirectionalLight(0xffffff, 3)
+    const light = new THREE.DirectionalLight(0xffffff, 2)
     light.position.y = 3
-    light.position.z = 2
+    light.position.z = 1
     light.castShadow = true
     scene.add(light)
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5))
 
     camera.position.z = 5
     console.log(ground.top)
@@ -180,6 +188,9 @@
             case ('KeyS'):
                 keys.s.pressed = true
                 break
+            case ('Space'):
+                cube.velocity.y = 0.08
+                break    
         }
     })
 
@@ -239,9 +250,9 @@
                 depth: 1,
                 position:
                 {
-                    x: (Math.random() -0.5) * 5,
+                    x: (Math.random() -0.5) * 10,
                     y: 0,
-                    z: -4,
+                    z: -20,
                 },
                 velocity:
                 {
