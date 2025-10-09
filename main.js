@@ -100,10 +100,29 @@ const enemies = []
 let frames = 0
 let spawnRate = 200
 
+const canvas = document.querySelector('canvas')
+const c = canvas.getContext('2d')
+
+//gets elapsed time since page loaded in ms
+let msPrev = window.performance.now()
+
+//limit fps to 60
+const fps = 60
+const msPerFrame = 1000 / fps
+
 // --- game loop ---
 function animate() {
     const animationId = requestAnimationFrame(animate)
     renderer.render(scene, camera)
+
+    //framerate standardization
+    const msNow = window.performance.now()
+    const msPassed = msNow - msPrev
+
+    if (msPassed < msPerFrame) return
+
+    const excessTime = msPassed % msPerFrame
+    msPrev = msNow - excessTime
 
     // reset player velocity
     player.velocity.x = 0
