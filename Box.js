@@ -8,7 +8,8 @@ export class Box extends THREE.Mesh {
         color = '#00ff00',
         velocity = { x: 0, y: 0, z: 0 },
         position = { x: 0, y: 0, z: 0 },
-        zAcceleration = false
+        zAcceleration = 0,
+        xAcceleration = 0
     }) {
         super(
             new THREE.BoxGeometry(width, height, depth),
@@ -23,6 +24,7 @@ export class Box extends THREE.Mesh {
         this.velocity = velocity
         this.gravity = -0.01
         this.zAcceleration = zAcceleration
+        this.xAcceleration = xAcceleration
         this.updateSide()
     }
 
@@ -38,7 +40,8 @@ export class Box extends THREE.Mesh {
     update(ground) {
         this.updateSide()
 
-        if (this.zAcceleration) this.velocity.z += 0.0003
+        if (this.zAcceleration != 0) this.velocity.z += this.zAcceleration
+        if (this.xAcceleration != 0) this.velocity.x += this.xAcceleration
         this.position.x += this.velocity.x
         this.position.z += this.velocity.z
 

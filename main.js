@@ -12,7 +12,7 @@ const camera = new THREE.PerspectiveCamera(
     0.1,
     1000
 )
-camera.position.set(4.61, 2.74, 8)
+camera.position.set(0, 10, 15)
 
 const renderer = new THREE.WebGLRenderer({
     alpha: true,
@@ -35,10 +35,10 @@ player.castShadow = true
 scene.add(player)
 
 const ground = new Box({
-    width: 10,
+    width: 20,
     height: 0.5,
-    depth: 50,
-    color: '#0369a1',
+    depth: 20,
+    color: 'purple',
     position: { x: 0, y: -2, z: 0 }
 })
 ground.receiveShadow = true
@@ -46,7 +46,26 @@ scene.add(ground)
 
 // --- lighting ---
 const light = new THREE.DirectionalLight(0xffffff, 1)
-light.position.set(0, 3, 1)
+light.position.set(1, 5, 1)
+
+// --- shadow config ---
+light.castShadow = true
+light.shadow.mapSize.width = 2048
+light.shadow.mapSize.height = 2048
+
+light.shadow.camera.near = 0.5
+light.shadow.camera.far = 20
+
+const shadowSize = 15
+light.shadow.camera.left = -shadowSize
+light.shadow.camera.right = shadowSize
+light.shadow.camera.top = shadowSize
+light.shadow.camera.bottom = -shadowSize
+
+// --- lighting helper ---
+// const helper = new THREE.CameraHelper(light.shadow.camera)
+// scene.add(helper)
+
 light.castShadow = true
 scene.add(light)
 scene.add(new THREE.AmbientLight(0xffffff, 0.5))
@@ -145,14 +164,49 @@ function animate() {
     if (frames % spawnRate === 0) {
         if (spawnRate > 20) spawnRate -= 20
 
+        let enemyX, enemyZ
+        let velocityX = 0
+        let velocityZ = 0
+        let xAcceleration = 0
+        let zAcceleration = 0
+
+        switch (Math.floor(Math.random() * 4) + 1) {
+            case 1:
+               enemyX = (Math.random() - 0.5) * 20
+               enemyZ = -10
+               velocityZ = 0.005
+               zAcceleration = 0.0003
+               break
+            case 2:
+               enemyX = (Math.random() - 0.5) * 20
+               enemyZ = 10
+               velocityZ = - 0.005
+               zAcceleration = -0.0003
+               break
+            case 3:
+               enemyX = 10
+               enemyZ = (Math.random() - 0.5) * 20
+               velocityX = -0.005
+               xAcceleration = -0.0003
+               break
+            case 4:
+               enemyX = -10
+               enemyZ = (Math.random() - 0.5) * 20
+               velocityX = 0.005
+               xAcceleration = 0.0003
+               break
+        }
+
+
         const enemy = new Box({
             width: 1,
             height: 1,
             depth: 1,
-            position: { x: (Math.random() - 0.5) * 10, y: Math.random() * 10, z: -20 },
-            velocity: { x: 0, y: 0, z: 0.005 },
+            position: { x: enemyX, y: Math.random() * 10, z: enemyZ},
+            velocity: { x: velocityX, y: 0, z: velocityZ },
             color: 'red',
-            zAcceleration: true
+            zAcceleration: zAcceleration,
+            xAcceleration: xAcceleration
         })
         enemy.castShadow = true
         scene.add(enemy)
