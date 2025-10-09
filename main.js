@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
 import { Box } from './Box.js'
+import { PlayerBox } from './PlayerBox.js'
 
 // --- scene setup ---
 const scene = new THREE.Scene()
@@ -24,7 +25,7 @@ document.body.appendChild(renderer.domElement)
 const controls = new OrbitControls(camera, renderer.domElement)
 
 // --- game objects ---
-const player = new Box({
+const player = new PlayerBox({
     width: 1,
     height: 1,
     depth: 1,
@@ -73,10 +74,7 @@ window.addEventListener('keydown', (event) => {
             keys.s.pressed = true
             break
         case 'Space':
-            if (player.jump) {
-                player.velocity.y = 0.2
-                player.jump = false
-            }
+            player.tryJump()
             break
     }
 })
@@ -127,16 +125,7 @@ function animate() {
     const excessTime = msPassed % msPerFrame
     msPrev = msNow - excessTime
 
-    // reset player velocity
-    player.velocity.x = 0
-    player.velocity.z = 0
-
-    // player movement
-    if (keys.a.pressed) player.velocity.x = -0.05
-    else if (keys.d.pressed) player.velocity.x = 0.05
-
-    if (keys.w.pressed) player.velocity.z = -0.05
-    else if (keys.s.pressed) player.velocity.z = 0.05
+    player.handleInput(keys)
 
     // update player physics
     player.update(ground)
