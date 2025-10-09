@@ -73,7 +73,10 @@ window.addEventListener('keydown', (event) => {
             keys.s.pressed = true
             break
         case 'Space':
-            player.velocity.y = 0.08
+            if (player.jump) {
+                player.velocity.y = 0.2
+                player.jump = false
+            }
             break
     }
 })
@@ -149,7 +152,7 @@ function animate() {
         }
     })
 
-    // spawn enemies at the end of the frame
+    // spawn enemies
     if (frames % spawnRate === 0) {
         if (spawnRate > 20) spawnRate -= 20
 
@@ -157,7 +160,7 @@ function animate() {
             width: 1,
             height: 1,
             depth: 1,
-            position: { x: (Math.random() - 0.5) * 10, y: 0, z: -20 },
+            position: { x: (Math.random() - 0.5) * 10, y: Math.random() * 10, z: -20 },
             velocity: { x: 0, y: 0, z: 0.005 },
             color: 'red',
             zAcceleration: true

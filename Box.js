@@ -21,9 +21,10 @@ export class Box extends THREE.Mesh {
         this.position.set(position.x, position.y, position.z)
 
         this.velocity = velocity
-        this.gravity = -0.002
+        this.gravity = -0.01
         this.zAcceleration = zAcceleration
         this.updateSide()
+        this.jump = true
     }
 
     updateSide() {
@@ -51,6 +52,8 @@ export class Box extends THREE.Mesh {
             const friction = 0.5
             this.velocity.y *= friction
             this.velocity.y = -this.velocity.y
+            if (!this.jump)
+                this.jump = true
         } else {
             this.position.y += this.velocity.y
         }
